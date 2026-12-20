@@ -45,6 +45,10 @@ struct friend_window_state
     char chat_input[max_chat_len];
 
     bool joinable;
+
+    // the avatar in the friends list: loaded on first use, see Steam_Overlay::load_friend_avatar_pixels()
+    InGameOverlay::RendererResource_t* avatar = nullptr;
+    bool avatar_tried = false;
 };
 
 struct Friend_Less
@@ -141,7 +145,9 @@ class Steam_Overlay
     bool show_overlay = false;
     bool show_user_info = false;
     bool show_achievements = false;
+    bool show_friends = true;
     bool show_settings = false;
+    std::chrono::steady_clock::time_point overlay_opened_at{}; // start of the fade-in when the overlay opens
 
     // warn when using local save
     bool warn_local_save = false;
@@ -383,6 +389,9 @@ class Steam_Overlay
     bool open_overlay_hook(bool toggle);
 
     bool try_load_ach_icon(Overlay_Achievement &ach, bool achieved, bool upload_new_icon_to_gpu);
+    // square RGBA pixels (avatar_size x avatar_size) of the avatar of a friend: the one he sent, or else account_avatar_default.*, or else empty
+    std::string load_friend_avatar_pixels(Friend const& frd, int avatar_size);
+    void release_friend_avatar(friend_window_state &state);
 
     void overlay_render_proc();
     void load_next_ach_icon();
