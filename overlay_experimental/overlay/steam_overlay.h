@@ -388,7 +388,12 @@ class Steam_Overlay
 
     bool open_overlay_hook(bool toggle);
 
-    bool try_load_ach_icon(Overlay_Achievement &ach, bool achieved, bool upload_new_icon_to_gpu);
+    enum class Ach_Icon_Result : uint8 {
+        Loaded,      // attached to the renderer, it is drawn once the upload finished
+        Busy,        // global_mutex is held by another thread, try again on a later frame
+        Unavailable, // no icon, or not allowed to load it now
+    };
+    Ach_Icon_Result try_load_ach_icon(Overlay_Achievement &ach, bool achieved, bool upload_new_icon_to_gpu);
     // square RGBA pixels (avatar_size x avatar_size) of the avatar of a friend: the one he sent, or else account_avatar_default.*, or else empty
     std::string load_friend_avatar_pixels(Friend const& frd, int avatar_size);
     void release_friend_avatar(friend_window_state &state);
